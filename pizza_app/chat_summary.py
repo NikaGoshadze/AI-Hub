@@ -1,0 +1,9 @@
+"""Pure chat summary helpers for the pizza app."""
+
+
+def summary_lines(summary: str):
+    """Return the exact lines to print for the current conversation summary."""
+    if not summary:
+        return ["\n[System: ჯერ საუბრის ისტორია არ არის.]"]
+
+    return ["\n--- მიმდინარე საუბრის ისტორია ---", summary]
