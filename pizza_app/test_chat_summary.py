@@ -1,0 +1,14 @@
+from pizza_app.chat_summary import summary_lines
+
+
+def test_summary_lines_for_missing_summary():
+    assert summary_lines(None) == ["\n[System: ჯერ საუბრის ისტორია არ არის.]"]
+
+
+def test_summary_lines_for_empty_summary():
+    assert summary_lines("") == ["\n[System: ჯერ საუბრის ისტორია არ არის.]"]
+
+
+def test_summary_lines_for_populated_summary():
+    populated = "\nმომხმარებელმა შეუკვეთა პიცა და სასმელი."
+    assert summary_lines(populated) == ["\n--- მიმდინარე საუბრის ისტორია ---", populated]
