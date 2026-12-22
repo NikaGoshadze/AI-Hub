@@ -114,10 +114,7 @@ def run_chatbot():
 
             inputs = {"input": user_input}
             response = chain.invoke(inputs)
-
-            # Manually save the context to memory for the next turn
             memory.save_context(inputs, {"output": response})
-
             print(f"Gino: {response}")
 
         except Exception as e:
