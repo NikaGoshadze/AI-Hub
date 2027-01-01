@@ -13,6 +13,11 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from pinecone import Pinecone
 
+if __package__:
+    from .search_limit import parse_book_search_limit
+else:
+    from search_limit import parse_book_search_limit
+
 print("Loading environment variables...")
 load_dotenv()
 
@@ -21,18 +26,7 @@ if not os.getenv("GOOGLE_API_KEY"):
 if not os.getenv("PINECONE_API_KEY"):
     raise ValueError("Error: PINECONE_API_KEY environment variable not set.")
 
-book_search_limit_raw = os.getenv("BOOK_SEARCH_LIMIT")
-if book_search_limit_raw is None:
-    BOOK_SEARCH_LIMIT = 3
-else:
-    if book_search_limit_raw == "":
-        raise ValueError("Error: BOOK_SEARCH_LIMIT must be an integer from 1 to 10.")
-    try:
-        BOOK_SEARCH_LIMIT = int(book_search_limit_raw)
-    except ValueError as exc:
-        raise ValueError("Error: BOOK_SEARCH_LIMIT must be an integer from 1 to 10.") from exc
-    if BOOK_SEARCH_LIMIT < 1 or BOOK_SEARCH_LIMIT > 10:
-        raise ValueError("Error: BOOK_SEARCH_LIMIT must be an integer from 1 to 10.")
+BOOK_SEARCH_LIMIT = parse_book_search_limit(os.getenv("BOOK_SEARCH_LIMIT"))
 
 print("Initializing models and connections...")
 llm = ChatGoogleGenerativeAI(model="gemini-1.5-flash", temperature=0.7)
@@ -89,7 +83,7 @@ Your goal is to help the user brainstorm, develop characters, outline plots, and
 You have access to a special tool called `book_database_search`.
 Use it when the user asks for inspiration from existing books, wants to know about common tropes, or wants to find examples of specific plot devices.
 Before suggesting a completely new idea, you can quickly search the database to see if similar concepts exist, which can enrich your answer.
-Be encouraging, collaborative, and inspiring. Ask clarifying questions to better understand the user's vision.
+Be encouraging, collaborative, and inspiring. Ask clarifying questions to better understand your vision.
 """
 
 prompt = hub.pull("hwchase17/react-chat-json")
