@@ -16,7 +16,12 @@
       <button type="submit">Search</button>
     </form>
 
-    {% if error_message %}
+    {% if blank_query_message %}
+    <section class="results empty">
+      <h2>No results</h2>
+      <p>{{ blank_query_message }}</p>
+    </section>
+    {% elif error_message %}
     <section class="results error">
       <h2>Search unavailable</h2>
       <p>{{ error_message }}</p>
