@@ -108,3 +108,45 @@ def test_web_backend_error(web_app_module):
     html = response.get_data(as_text=True)
     assert "Search unavailable" in html
     assert "Sorry, we couldn’t complete that search right now. Please try again." in html
+
+
+def test_web_blank_query_shows_prompt_and_skips_search(web_app_module):
+    web_app, store = web_app_module
+    calls = []
+
+    def should_not_run(query, k):
+        calls.append((query, k))
+        return []
+
+    store.similarity_search = should_not_run
+
+    client = web_app.app.test_client()
+    response = client.post("/", data={"query": ""})
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Please enter a search term." in html
+    assert "Search unavailable" not in html
+    assert "No relevant books found in the database." not in html
+    assert calls == []
+
+
+def test_web_spaces_only_query_shows_prompt_and_skips_search(web_app_module):
+    web_app, store = web_app_module
+    calls = []
+
+    def should_not_run(query, k):
+        calls.append((query, k))
+        return []
+
+    store.similarity_search = should_not_run
+
+    client = web_app.app.test_client()
+    response = client.post("/", data={"query": "   "})
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Please enter a search term." in html
+    assert "Search unavailable" not in html
+    assert "No relevant books found in the database." not in html
+    assert calls == []
